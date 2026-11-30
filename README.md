@@ -47,6 +47,18 @@ Contas permitidas (definidas no workflow, `META_AD_ACCOUNTS`): Plano Digna `1444
 
 O token vai apenas no cabeçalho das chamadas: não aparece em URLs, arquivos, commits, logs nem no navegador.
 
+## Google Ads (script + planilha)
+
+O Google Ads entra pelo próprio script da conta, sem precisar de developer token:
+
+1. No Google Ads do Digna, abra **Ferramentas → Ações em massa → Scripts → (+) Novo script** e cole o conteúdo de `google-ads-script/exportar-para-bi.js`. Se o script ficar numa conta de administrador (MCC), preencha `CONTA_ID` com o ID da conta do Digna.
+2. Clique em **Autorizar** e depois em **Executar**. Em **Registros**, copie o link da planilha criada, cole em `PLANILHA_URL` no script e salve.
+3. Agende o script para **A cada hora**.
+4. Na planilha: **Arquivo → Compartilhar → Publicar na Web**, escolha a aba **dados**, formato **CSV**, e copie o link.
+5. No GitHub, crie o segredo `GOOGLE_ADS_CSV_URL` com esse link.
+
+A sincronização do RD lê a planilha a cada 20 minutos e grava `data/google.json`. O investimento entra no funil configurado (padrão: Venda de plano), só com as campanhas de captação.
+
 ## Metas e regras
 
 Na tela **Configurações** do painel dá para definir metas mensais, a operação de cada funil (Plano Digna ou Parque da Paz), a etapa que conta como qualificação e as equivalências entre etapas. As mudanças valem na hora para quem editou. Para valer para todo o time, clique em **Copiar configuração** e cole o conteúdo no arquivo `config.json` deste repositório.

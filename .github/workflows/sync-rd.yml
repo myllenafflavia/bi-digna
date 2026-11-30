@@ -10,6 +10,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/sync-rd.mjs'
+      - 'scripts/sync-google.mjs'
       - '.github/workflows/sync-rd.yml'
 
 permissions:
@@ -36,6 +37,12 @@ jobs:
         env:
           RD_CRM_TOKEN: ${{ secrets.RD_CRM_TOKEN }}
           RD_HASH_SALT: ${{ secrets.RD_HASH_SALT }}
+      - name: Buscar dados do Google Ads (planilha do script)
+        if: always()
+        continue-on-error: true
+        run: node scripts/sync-google.mjs
+        env:
+          GOOGLE_ADS_CSV_URL: ${{ secrets.GOOGLE_ADS_CSV_URL }}
       - name: Publicar dados
         if: always()
         run: |
