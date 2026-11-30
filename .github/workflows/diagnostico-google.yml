@@ -1,0 +1,33 @@
+name: Diagnóstico do segredo do Google Ads
+
+# Identifica o TIPO do segredo API_KEY pelo formato, sem exibir o valor.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/diagnostico-google.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Identificar o tipo do segredo
+        env:
+          K: ${{ secrets.API_KEY }}
+        run: |
+          node -e '
+          const k = (process.env.K || "").trim();
+          let t = "desconhecido";
+          if (!k) t = "segredo API_KEY vazio ou inexistente";
+          else if (/^AIza[0-9A-Za-z_-]{35}$/.test(k)) t = "chave de API do Google Cloud (começa com AIza). Não dá acesso aos dados do Google Ads";
+          else if (/^GOCSPX-/.test(k)) t = "segredo de cliente OAuth do Google (client secret)";
+          else if (/^1\/\/[0-9A-Za-z_-]+$/.test(k)) t = "refresh token OAuth do Google";
+          else if (/^ya29\./.test(k)) t = "access token OAuth do Google (expira em 1 hora)";
+          else if (/^[0-9A-Za-z_-]{22}$/.test(k)) t = "provavelmente um developer token do Google Ads (22 caracteres)";
+          else if (/^\d{3}-?\d{3}-?\d{4}$/.test(k)) t = "ID de cliente do Google Ads (não é credencial)";
+          else if (/^\s*\{/.test(k)) t = "JSON (talvez arquivo de credenciais de conta de serviço ou cliente OAuth)";
+          console.log("Tipo identificado: " + t + " | tamanho: " + k.length + " caracteres");
+          '
