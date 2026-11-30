@@ -29,5 +29,5 @@ jobs:
           else if (/^[0-9A-Za-z_-]{22}$/.test(k)) t = "provavelmente um developer token do Google Ads (22 caracteres)";
           else if (/^\d{3}-?\d{3}-?\d{4}$/.test(k)) t = "ID de cliente do Google Ads (não é credencial)";
           else if (/^\s*\{/.test(k)) t = "JSON (talvez arquivo de credenciais de conta de serviço ou cliente OAuth)";
-          console.log("Tipo identificado: " + t + " | tamanho: " + k.length + " caracteres");
+          console.log("::notice title=Segredo API_KEY::Tipo identificado: " + t + " | tamanho: " + k.length + " caracteres");
           '
