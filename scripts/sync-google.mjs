@@ -24,7 +24,7 @@ const num = v => { const s = String(v || '').trim(); if (!s) return 0; const n =
 
 async function main() {
   const file = path.join(OUT, 'google.json');
-  if (!URL_CSV) { log('Segredo GOOGLE_ADS_CSV_URL não configurado: Google Ads ignorado nesta rodada.'); return; }
+  if (!URL_CSV) { console.log('::notice title=Google Ads::Segredo GOOGLE_ADS_CSV_URL não configurado: Google Ads ignorado nesta rodada.'); return; }
   let text;
   for (let a = 0; a < 4; a++) {
     try { const r = await fetch(URL_CSV, { redirect: 'follow' }); if (!r.ok) throw new Error('HTTP ' + r.status); text = await r.text(); break; }
@@ -46,7 +46,7 @@ async function main() {
   const n = Object.values(days).reduce((x, a) => x + a.length, 0);
   await fs.mkdir(OUT, { recursive: true });
   await fs.writeFile(file, JSON.stringify({ generated_at: Date.now(), ok: true, info, camps, days }));
-  log('Google Ads:', n, 'linhas de', Object.keys(camps).length, 'campanhas');
+  console.log(`::notice title=Google Ads::Planilha lida: ${n} linhas de ${Object.keys(camps).length} campanhas, atualizada em ${info.atualizado_em || '?'}`);
 }
 
 main().catch(async e => {
