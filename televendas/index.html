@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BI Televendas · Grupo Digna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: painel de trabalho do televendas, mesmo padrão do BI Comercial
+   IDEA: quadro diário de entradas e qualificação, com filtros sempre à vista
+   PICTURE: cartões de indicadores e as barras de entradas por dia no topo
+   COLOUR and TYPE: azul Digna #1694D2 dominante; verde qualificado, cinza sem texto, vermelho excluído; Nunito
+   LAYOUT: barra fixa com marca e filtros, abas, telas em grade fluida que empilham abaixo de 600px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f7fa,#0d1820);--panel:light-dark(#ffffff,#13232d);--ink:light-dark(#0f2a3d,#e4eef4);--mut:light-dark(#587083,#93a9b8);
+--line:light-dark(#dce6ed,#243a49);--soft:light-dark(#e6f3fa,#11344a);--blue:#1694D2;--blue2:light-dark(#0d6b9c,#62c2f0);
+--grey:light-dark(#b3c0ca,#5a6e7c);--red:light-dark(#d34848,#f07a7a);--green:light-dark(#279356,#4fc888);--amber:light-dark(#d99a00,#f2c14e);
+--navy:light-dark(#0f4c75,#8fc9ee);--warn:light-dark(#fff4d6,#3a2f10);--warnink:light-dark(#7a5600,#f2cf73)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.card .v{font-family:Nunito,system-ui,sans-serif}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.1;margin:0 0 6px;font-weight:900;text-wrap:balance}
+h2{font-size:19px;margin:0 0 4px;font-weight:800}
+p{margin:0 0 8px}
+.mut{color:var(--mut)}.sm{font-size:13px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{background:var(--panel);border-bottom:1px solid var(--line);z-index:20}
+@media(min-width:900px){.top{position:sticky;top:0}}
+.bar1{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px max(3vw,14px)}
+.brand{display:flex;align-items:center;gap:10px;font-family:Nunito,system-ui,sans-serif;font-weight:900;font-size:18px}
+.brand svg{width:32px;height:32px;flex:none}
+.brand span{font-weight:700;color:var(--mut);font-size:14px}
+.ctx{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.pill{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--blue2);border-radius:999px;padding:3px 11px;font-weight:700;font-size:13px}
+.fresh{font-size:12.5px;color:var(--mut)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:5px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding:0 max(3vw,14px) 10px;align-items:center}
+.ms{position:relative}
+.fb,.sel{min-height:40px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 12px;display:inline-flex;align-items:center;gap:6px;max-width:260px}
+.fb b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb.on{border-color:var(--blue);background:var(--soft)}
+.fb .k{color:var(--mut)}
+.pop{position:absolute;top:calc(100% + 6px);left:0;z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,30,50,.18);padding:8px;width:min(320px,86vw);max-height:360px;overflow:auto}
+.pop label{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:8px;cursor:pointer}
+.pop label:hover{background:var(--soft)}
+.pop .acts{display:flex;gap:6px;padding:4px 4px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.lnk{background:none;border:0;color:var(--blue2);font-weight:700;padding:6px 8px;border-radius:8px}
+.lnk:hover{background:var(--soft)}
+input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;margin-top:2px;flex:none}
+.datei{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:4px 8px;font-size:16px}
+.tabs{display:flex;gap:2px;padding:0 max(3vw,14px);border-top:1px solid var(--line);overflow-x:auto}
+.tabs a{flex:none;padding:11px 14px;text-decoration:none;color:var(--mut);font-weight:700;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a.on{color:var(--blue2);border-color:var(--blue)}
+main{padding:18px max(3vw,14px) 48px;max-width:1440px;margin:0 auto}
+.head{margin-bottom:16px}
+.note{background:var(--warn);color:var(--warnink);border-radius:10px;padding:9px 13px;font-size:13.5px;margin:0 0 14px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-height:108px}
+.card .l{font-size:13px;color:var(--mut);font-weight:700}
+.card .v{font-weight:900;font-size:clamp(22px,2.4vw,28px);line-height:1.15;white-space:nowrap}
+.card .s{font-size:12.5px;color:var(--mut)}
+.dl{font-size:12.5px;font-weight:700;white-space:nowrap}
+.up{color:var(--green)}.dn{color:var(--red)}.eq{color:var(--mut)}
+@media(max-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card .v{font-size:21px}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.box.flat{margin-bottom:0}
+.bh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;align-items:flex-start;margin-bottom:10px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.days{display:flex;align-items:flex-end;gap:6px;height:260px;padding-top:22px;overflow-x:auto}
+.dcol{flex:1 0 34px;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;position:relative}
+.dstack{width:100%;max-width:56px;display:flex;flex-direction:column-reverse;border-radius:6px 6px 2px 2px;overflow:hidden}
+.dstack span{display:block;width:100%}
+.dcol .t{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.dcol .x{font-size:11.5px;color:var(--mut);white-space:nowrap}
+.dcol:hover .dstack{outline:2px solid var(--blue);outline-offset:1px}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:10px;align-items:center;font-size:13.5px}
+.track{height:14px;background:var(--soft);border-radius:7px;overflow:hidden;display:flex}
+.track>span{display:block;height:100%}
+.row .n{font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.funnel{display:grid;gap:10px}
+.fst{display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr) auto;gap:10px;align-items:center}
+.fst .bar{height:30px;border-radius:7px;background:var(--blue);min-width:4px}
+.fst .n{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{color:var(--mut);font-weight:700;font-size:12.5px;cursor:pointer;user-select:none}
+th.on{color:var(--blue2)}
+tbody tr:hover{background:var(--soft)}
+.btn{min-height:40px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 14px;font-weight:700}
+.btn.pr{background:var(--blue);border-color:var(--blue);color:#fff}
+#tip{position:fixed;pointer-events:none;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,30,50,.18);padding:8px 11px;font-size:13px;display:none;max-width:260px}
+#tip b{font-family:Nunito,system-ui,sans-serif}
+.empty{padding:28px;text-align:center;color:var(--mut)}
+details.def{margin-top:8px}
+details.def summary{cursor:pointer;font-weight:700;color:var(--blue2)}
+details.def dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;font-size:13.5px}
+details.def dt{font-weight:800}
+details.def dd{margin:0;color:var(--mut)}
+@media(max-width:600px){details.def dl{grid-template-columns:1fr}.fst{grid-template-columns:1fr auto}.fst .bar{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar1">
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1694D2"/><path d="M9 8h7a8 8 0 0 1 0 16H9z" fill="#fff"/><circle cx="16" cy="16" r="3.2" fill="#1694D2"/></svg>BI Televendas <span>Grupo Digna</span></div>
+    <div class="ctx" id="ctx" aria-live="polite"></div>
+    <div class="fresh" id="fresh">Carregando dados…</div>
+  </div>
+  <div class="filters" id="filters"></div>
+  <nav class="tabs" id="tabs" aria-label="Telas">
+    <a href="#geral" data-tab="geral">Visão geral</a>
+    <a href="#atendentes" data-tab="atendentes">Atendentes</a>
+    <a href="#motivos" data-tab="motivos">Motivos</a>
+    <a href="#campanhas" data-tab="campanhas">Tags e campanhas</a>
+  </nav>
+</header>
+<main id="main"><div class="empty">Carregando dados…</div></main>
+<div id="tip" role="tooltip"></div>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const nf = new Intl.NumberFormat("pt-BR"), nf1 = new Intl.NumberFormat("pt-BR", {maximumFractionDigits: 1, minimumFractionDigits: 1});
+const N = (v) => v == null ? "—" : nf.format(Math.round(v));
+const PC = (v) => v == null || !isFinite(v) ? "—" : nf1.format(v * 100) + "%";
+const ratio = (a, b) => b ? a / b : null;
+
+const CLASSES = [
+  ["qualificado", "Qualificado", "var(--green)"],
+  ["nao_qualificado", "Não qualificado", "var(--amber)"],
+  ["revisar", "Revisar", "var(--navy)"],
+  ["excluido", "Excluído", "var(--red)"],
+  ["sem_texto_cliente", "Sem texto", "var(--grey)"]
+];
+const CL = Object.fromEntries(CLASSES.map(([k, l, c]) => [k, {l, c}]));
+const ENTRADAS = [["contato novo", "Contato novo", "var(--blue)"], ["retorno", "Retorno", "var(--navy)"]];
+const SEM_TAG = "(sem tag)";
+
+// "27/11/2026" -> número ordenável e Date
+const iso = (d) => d.slice(6) + "-" + d.slice(3, 5) + "-" + d.slice(0, 2);
+const dk = (d) => +iso(d).replace(/-/g, "");
+const curto = (d) => d.slice(0, 5);
+
+let DADOS = [], GERADO = "", REGRAS = "";
+const S = {tab: "geral", de: "", ate: "", e: new Set(), a: new Set(), q: new Set(), t: new Set(), open: null, sort: {atendentes: ["qualificados", -1], campanhas: ["contatos", -1]}};
+
+function lerHash() {
+  const t = (location.hash || "#geral").slice(1);
+  S.tab = ["geral", "atendentes", "motivos", "campanhas"].includes(t) ? t : "geral";
+}
+
+function opcoes() {
+  const conta = (f) => { const m = new Map(); for (const r of DADOS) for (const v of f(r)) m.set(v, (m.get(v) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1]); };
+  return {
+    e: ENTRADAS.map(([k, l]) => [k, l]),
+    q: CLASSES.map(([k, l]) => [k, l]),
+    a: conta((r) => [r.a || "(só bot / sem atendente)"]).map(([k]) => [k, k]),
+    t: conta((r) => r.t.length ? r.t : [SEM_TAG]).map(([k]) => [k, k])
+  };
+}
+
+function filtrar(semPeriodo) {
+  const de = S.de ? +S.de.replace(/-/g, "") : 0, ate = S.ate ? +S.ate.replace(/-/g, "") : 99999999;
+  return DADOS.filter((r) => {
+    if (!semPeriodo) { const k = dk(r.d); if (k < de || k > ate) return false; }
+    if (S.e.size && !S.e.has(r.e)) return false;
+    if (S.q.size && !S.q.has(r.q)) return false;
+    if (S.a.size && !S.a.has(r.a || "(só bot / sem atendente)")) return false;
+    if (S.t.size && !(r.t.length ? r.t : [SEM_TAG]).some((t) => S.t.has(t))) return false;
+    return true;
+  });
+}
+
+function periodoAnterior() {
+  if (!S.de || !S.ate) return null;
+  const d0 = new Date(S.de + "T12:00:00"), d1 = new Date(S.ate + "T12:00:00");
+  const dias = Math.round((d1 - d0) / 864e5) + 1;
+  const f = (d) => d.toISOString().slice(0, 10);
+  const a1 = new Date(d0); a1.setDate(a1.getDate() - 1);
+  const a0 = new Date(a1); a0.setDate(a0.getDate() - dias + 1);
+  return [f(a0), f(a1)];
+}
+
+function totais(rs) {
+  const t = {contatos: rs.length, novos: 0, retornos: 0, escreveram: 0};
+  for (const [k] of CLASSES) t[k] = 0;
+  for (const r of rs) {
+    if (r.e === "contato novo") t.novos++; else if (r.e === "retorno") t.retornos++;
+    if (r.q in t) t[r.q]++;
+  }
+  t.escreveram = t.contatos - t.sem_texto_cliente;
+  t.taxa = ratio(t.qualificado, t.escreveram);
+  t.resposta = ratio(t.escreveram, t.contatos);
+  return t;
+}
+
+/* ---------- filtros ---------- */
+function msBotao(k, rotulo, todos) {
+  const s = S[k], ops = opcoes()[k];
+  const txt = !s.size ? todos : s.size === 1 ? (ops.find((o) => o[0] === [...s][0]) || [, [...s][0]])[1] : s.size + " selecionados";
+  return `<div class="ms"><button class="fb ${s.size ? "on" : ""}" data-ms="${k}" aria-expanded="${S.open === k}"><span class="k">${esc(rotulo)}:</span> <b>${esc(txt)}</b> ▾</button>${S.open === k ? popup(k, ops) : ""}</div>`;
+}
+function popup(k, ops) {
+  return `<div class="pop" role="dialog"><div class="acts"><button class="lnk" data-all="${k}">Todos</button><button class="lnk" data-none="${k}">Limpar</button></div>` +
+    ops.map(([v, l]) => `<label><input type="checkbox" data-mv="${k}" value="${esc(v)}" ${S[k].has(v) ? "checked" : ""}><span>${esc(l)}</span></label>`).join("") + "</div>";
+}
+function desenharFiltros() {
+  const dias = [...new Set(DADOS.map((r) => r.d))].sort((a, b) => dk(a) - dk(b));
+  const min = dias.length ? iso(dias[0]) : "", max = dias.length ? iso(dias[dias.length - 1]) : "";
+  $("#filters").innerHTML =
+    `<select class="sel" id="per" aria-label="Período"><option value="">Período</option><option value="ontem">Último dia</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="mes">Este mês</option><option value="tudo">Tudo</option></select>` +
+    `<span class="dates"><input type="date" class="datei" id="de" aria-label="De" min="${min}" max="${max}" value="${S.de}"> <span class="mut">a</span> <input type="date" class="datei" id="ate" aria-label="Até" min="${min}" max="${max}" value="${S.ate}"></span>` +
+    msBotao("e", "Entrada", "Todas") + msBotao("q", "Qualificação", "Todas") + msBotao("a", "Atendente", "Todos") + msBotao("t", "Tag", "Todas") +
+    `<button class="lnk" id="clear">Limpar filtros</button>`;
+}
+function aplicarPeriodo(p) {
+  const dias = [...new Set(DADOS.map((r) => r.d))].map(iso).sort();
+  if (!dias.length) return;
+  const max = dias[dias.length - 1], dmax = new Date(max + "T12:00:00");
+  const menos = (n) => { const d = new Date(dmax); d.setDate(d.getDate() - n + 1); return d.toISOString().slice(0, 10); };
+  if (p === "ontem") [S.de, S.ate] = [max, max];
+  else if (p === "7") [S.de, S.ate] = [menos(7), max];
+  else if (p === "30") [S.de, S.ate] = [menos(30), max];
+  else if (p === "mes") [S.de, S.ate] = [max.slice(0, 8) + "01", max];
+  else if (p === "tudo") [S.de, S.ate] = [dias[0], max];
+}
+
+/* ---------- telas ---------- */
+function delta(atual, antes, bomSobe = true, pct = false) {
+  if (antes == null || atual == null) return "";
+  if (!pct && !antes) return "";
+  const d = pct ? atual - antes : (atual - antes) / antes;
+  if (!isFinite(d)) return "";
+  const cls = Math.abs(d) < 0.005 ? "eq" : (d > 0) === bomSobe ? "up" : "dn";
+  const txt = pct ? (d >= 0 ? "+" : "") + nf1.format(d * 100) + " p.p." : (d >= 0 ? "+" : "") + nf1.format(d * 100) + "%";
+  return `<span class="dl ${cls}">${txt}</span>`;
+}
+
+function cartoes(t, a) {
+  const c = (l, v, s, dl) => `<div class="card"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s} ${dl || ""}</div></div>`;
+  return `<div class="cards">` +
+    c("Entradas no Televendas", N(t.contatos), "contatos atendidos", a && delta(t.contatos, a.contatos)) +
+    c("Contatos novos", N(t.novos), PC(ratio(t.novos, t.contatos)) + " das entradas", a && delta(t.novos, a.novos)) +
+    c("Retornos", N(t.retornos), "já estavam na base", a && delta(t.retornos, a.retornos)) +
+    c("Responderam", N(t.escreveram), PC(t.resposta) + " escreveram algo", a && delta(t.resposta, a.resposta, true, true)) +
+    c("Qualificados", N(t.qualificado), "pediram valor, plano ou contratação", a && delta(t.qualificado, a.qualificado)) +
+    c("Taxa de qualificação", PC(t.taxa), "sobre quem respondeu", a && delta(t.taxa, a.taxa, true, true)) +
+    `</div>`;
+}
+
+function porDia(rs, campo, series) {
+  const m = new Map();
+  for (const r of rs) { if (!m.has(r.d)) m.set(r.d, {d: r.d, n: 0}); const o = m.get(r.d); o.n++; o[r[campo]] = (o[r[campo]] || 0) + 1; }
+  return [...m.values()].sort((a, b) => dk(a.d) - dk(b.d));
+}
+
+function colunas(dias, series, id) {
+  if (!dias.length) return `<div class="empty">Nenhum contato com esses filtros.</div>`;
+  const max = Math.max(...dias.map((d) => d.n));
+  return `<div class="days" id="${id}" role="img" aria-label="Contatos por dia">` + dias.map((d, i) =>
+    `<div class="dcol" data-tipd="${id}|${i}"><span class="t">${N(d.n)}</span><div class="dstack" style="height:${(d.n / max * 100).toFixed(1)}%">` +
+    series.map(([k, , c]) => d[k] ? `<span style="height:${(d[k] / d.n * 100).toFixed(2)}%;background:${c}"></span>` : "").join("") +
+    `</div><span class="x">${curto(d.d)}</span></div>`).join("") + `</div>`;
+}
+const legenda = (series) => `<div class="leg">${series.map(([, l, c]) => `<span><i style="background:${c}"></i>${l}</span>`).join("")}</div>`;
+
+let TIPS = {};
+function geral(rs, ant) {
+  const t = totais(rs), a = ant ? totais(ant) : null;
+  const dE = porDia(rs, "e"), dQ = porDia(rs, "q");
+  TIPS = {de: [dE, ENTRADAS], dq: [dQ, CLASSES]};
+  const pico = dE.reduce((x, d) => !x || d.n > x.n ? d : x, null);
+  const frase = rs.length ? `${N(t.contatos)} entradas no Televendas, ${N(t.qualificado)} qualificadas. ${PC(t.resposta)} dos contatos responderam e ${PC(t.taxa)} de quem respondeu se qualificou.` + (pico ? ` O dia de mais movimento foi ${pico.d}, com ${N(pico.n)} entradas.` : "") : "Nenhum contato com esses filtros.";
+  const f = [["Entradas", t.contatos], ["Responderam", t.escreveram], ["Qualificados", t.qualificado]];
+  return `<div class="head"><h1>Entradas e qualificação do Televendas</h1><p class="mut">${esc(frase)}</p></div>` +
+    cartoes(t, a) +
+    `<div class="grid g2">` +
+    `<section class="box flat"><div class="bh"><h2>Entradas por dia</h2>${legenda(ENTRADAS)}</div>${colunas(dE, ENTRADAS, "de")}</section>` +
+    `<section class="box flat"><div class="bh"><h2>Qualificação por dia</h2>${legenda(CLASSES)}</div>${colunas(dQ, CLASSES, "dq")}</section>` +
+    `</div><div class="grid g2" style="margin-top:14px">` +
+    `<section class="box flat"><div class="bh"><h2>Do contato à qualificação</h2><span class="sm mut">no período filtrado</span></div><div class="funnel">` +
+    f.map(([l, n], i) => `<div class="fst"><span><b>${l}</b>${i ? `<br><span class="sm mut">${PC(ratio(n, f[i - 1][1]))} da etapa anterior</span>` : ""}</span><div class="bar" style="width:${t.contatos ? (n / t.contatos * 100).toFixed(1) : 0}%"></div><span class="n">${N(n)}</span></div>`).join("") +
+    `</div></section>` +
+    `<section class="box flat"><div class="bh"><h2>Como os contatos terminaram</h2></div><div class="rows">` +
+    CLASSES.map(([k, l, c]) => `<div class="row"><span>${l}</span><div class="track"><span style="width:${t.contatos ? (t[k] / t.contatos * 100).toFixed(1) : 0}%;background:${c}"></span></div><span class="n">${N(t[k])} · ${PC(ratio(t[k], t.contatos))}</span></div>`).join("") +
+    `</div></section></div>` + definicoes();
+}
+
+function tabela(id, linhas, cols) {
+  const [sc, sd] = S.sort[id];
+  linhas.sort((x, y) => typeof x[sc] === "string" ? sd * x[sc].localeCompare(y[sc]) : sd * ((x[sc] ?? -1) - (y[sc] ?? -1)));
+  return `<div class="scroll"><table><thead><tr>${cols.map(([k, l]) => `<th data-sort="${id}|${k}" class="${k === sc ? "on" : ""}">${l}${k === sc ? (sd < 0 ? " ↓" : " ↑") : ""}</th>`).join("")}</tr></thead><tbody>` +
+    linhas.map((r) => `<tr>${cols.map(([k, , f]) => `<td>${f ? f(r[k]) : esc(r[k])}</td>`).join("")}</tr>`).join("") + `</tbody></table></div>`;
+}
+
+function agrupar(rs, chave) {
+  const m = new Map();
+  for (const r of rs) for (const k of [].concat(chave(r))) { if (!m.has(k)) m.set(k, []); m.get(k).push(r); }
+  return [...m].map(([k, lista]) => { const t = totais(lista); return {nome: k, contatos: t.contatos, novos: t.novos, retornos: t.retornos, escreveram: t.escreveram, qualificados: t.qualificado, nao: t.nao_qualificado, revisar: t.revisar, excluidos: t.excluido, sem: t.sem_texto_cliente, taxa: t.taxa, resposta: t.resposta}; });
+}
+const COLS = [["contatos", "Contatos", N], ["novos", "Novos", N], ["retornos", "Retornos", N], ["resposta", "Responderam", PC], ["qualificados", "Qualificados", N], ["taxa", "Taxa", PC], ["nao", "Não qualif.", N], ["revisar", "Revisar", N], ["excluidos", "Excluídos", N], ["sem", "Sem texto", N]];
+
+function atendentes(rs) {
+  const g = agrupar(rs, (r) => r.a || "(só bot / sem atendente)");
+  const top = [...g].sort((a, b) => b.qualificados - a.qualificados).slice(0, 12), max = Math.max(1, ...top.map((x) => x.contatos));
+  return `<div class="head"><h1>Atendentes</h1><p class="mut">Cada contato conta para o primeiro atendente da conversa. Conversas só com o bot aparecem separadas.</p></div>` +
+    `<section class="box"><div class="bh"><h2>Quem mais qualificou</h2>${legenda(CLASSES)}</div><div class="rows">` +
+    top.map((x) => `<div class="row"><span>${esc(x.nome)}</span><div class="track" style="width:${(x.contatos / max * 100).toFixed(1)}%">${CLASSES.map(([k, , c]) => { const v = {qualificado: x.qualificados, nao_qualificado: x.nao, revisar: x.revisar, excluido: x.excluidos, sem_texto_cliente: x.sem}[k]; return v ? `<span style="width:${(v / x.contatos * 100).toFixed(1)}%;background:${c}"></span>` : ""; }).join("")}</div><span class="n">${N(x.qualificados)} de ${N(x.contatos)}</span></div>`).join("") +
+    `</div></section><section class="box"><div class="bh"><h2>Todos os atendentes</h2><button class="btn pr" data-csv="atendentes">Baixar CSV</button></div>` +
+    tabela("atendentes", g, [["nome", "Atendente"], ...COLS]) + `</section>`;
+}
+
+function motivos(rs) {
+  const blocos = CLASSES.filter(([k]) => k !== "sem_texto_cliente").map(([k, l, c]) => {
+    const m = new Map();
+    for (const r of rs) if (r.q === k) { const nome = (r.m || "(sem motivo)").replace(/^[^:]*:\s*/, "").replace(/"/g, "") || r.m; m.set(nome, (m.get(nome) || 0) + 1); }
+    const lista = [...m].sort((a, b) => b[1] - a[1]).slice(0, 12), max = Math.max(1, ...lista.map((x) => x[1]));
+    const total = [...m.values()].reduce((a, b) => a + b, 0);
+    return `<section class="box flat"><div class="bh"><h2>${l}</h2><span class="sm mut">${N(total)} contatos</span></div>` +
+      (lista.length ? `<div class="rows">${lista.map(([n, v]) => `<div class="row"><span>${esc(n)}</span><div class="track"><span style="width:${(v / max * 100).toFixed(1)}%;background:${c}"></span></div><span class="n">${N(v)}</span></div>`).join("")}</div>` : `<p class="mut sm">Nenhum contato.</p>`) + `</section>`;
+  });
+  return `<div class="head"><h1>Motivos da qualificação</h1><p class="mut">A palavra ou regra que decidiu cada classe. Ajuda a ver o que os leads pedem e por que contatos ficam de fora.</p></div><div class="grid g2">${blocos.join("")}</div>`;
+}
+
+function campanhas(rs) {
+  const g = agrupar(rs, (r) => r.t.length ? r.t : [SEM_TAG]);
+  return `<div class="head"><h1>Tags e campanhas</h1><p class="mut">Tags do contato no RD Conversas no dia da coleta. Um contato com várias tags aparece em cada uma, então a soma passa do total.</p></div>` +
+    `<section class="box"><div class="bh"><h2>Resultado por tag</h2><button class="btn pr" data-csv="campanhas">Baixar CSV</button></div>` +
+    tabela("campanhas", g, [["nome", "Tag"], ...COLS]) + `</section>`;
+}
+
+function definicoes() {
+  return `<details class="def box"><summary>Como ler os números</summary><dl>` +
+    `<dt>Entrada</dt><dd>Contato atendido no setor Televendas do RD Conversas naquele dia. Quem foi atendido em dois dias conta nos dois.</dd>` +
+    `<dt>Contato novo</dt><dd>Criado no RD naquele dia. Retorno é quem já existia e voltou a falar.</dd>` +
+    `<dt>Qualificado</dt><dd>O cliente mandou frase de campanha ou pediu valores, planos, cobertura, jazigo ou contratação.</dd>` +
+    `<dt>Não qualificado</dt><dd>Escreveu, mas sem interesse: só cumprimentos ou respostas curtas.</dd>` +
+    `<dt>Revisar</dt><dd>Tem sinal de interesse e de exclusão na mesma conversa. Alguém do time decide.</dd>` +
+    `<dt>Excluído</dt><dd>Veio por outro assunto: cliente atual, cobrança, óbito, Amo Flores, vaga ou fornecedor.</dd>` +
+    `<dt>Sem texto</dt><dd>Ainda não escreveu: só abordagem da equipe ou do bot, ou só áudio e imagem.</dd>` +
+    `<dt>Taxa de qualificação</dt><dd>Qualificados divididos por quem respondeu (entradas menos sem texto).</dd>` +
+    `</dl></details>`;
+}
+
+/* ---------- montagem ---------- */
+function desenhar() {
+  for (const a of document.querySelectorAll("#tabs a")) a.classList.toggle("on", a.dataset.tab === S.tab);
+  desenharFiltros();
+  const rs = filtrar();
+  const p = periodoAnterior();
+  let ant = null;
+  if (p) { const [d0, d1] = [S.de, S.ate]; [S.de, S.ate] = p; ant = filtrar(); [S.de, S.ate] = [d0, d1]; if (!ant.length) ant = null; }
+  const ctx = [];
+  if (S.de && S.ate) ctx.push(S.de === S.ate ? curtoIso(S.de) : `${curtoIso(S.de)} a ${curtoIso(S.ate)}`);
+  if (ant) ctx.push(`comparado com ${curtoIso(p[0])} a ${curtoIso(p[1])}`);
+  $("#ctx").innerHTML = ctx.map((c) => `<span class="pill">${esc(c)}</span>`).join("");
+  $("#main").innerHTML = S.tab === "atendentes" ? atendentes(rs) : S.tab === "motivos" ? motivos(rs) : S.tab === "campanhas" ? campanhas(rs) : geral(rs, ant);
+}
+const curtoIso = (s) => s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4);
+
+function csv(id) {
+  const rs = filtrar();
+  const g = id === "atendentes" ? agrupar(rs, (r) => r.a || "(só bot / sem atendente)") : agrupar(rs, (r) => r.t.length ? r.t : [SEM_TAG]);
+  const cols = [["nome", id === "atendentes" ? "atendente" : "tag"], ...COLS];
+  const lin = [cols.map((c) => c[1]).join(";")].concat(g.map((r) => cols.map(([k]) => { const v = r[k]; return typeof v === "number" && !Number.isInteger(v) ? nf1.format(v * 100) + "%" : `"${String(v ?? "").replace(/"/g, '""')}"`; }).join(";")));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + lin.join("\n")], {type: "text/csv"}));
+  a.download = `televendas-${id}.csv`; a.click();
+}
+
+document.addEventListener("click", (ev) => {
+  const el = ev.target.closest("[data-ms],[data-all],[data-none],#clear,[data-sort],[data-csv]");
+  if (!el) { if (S.open && !ev.target.closest(".pop")) { S.open = null; desenharFiltros(); } return; }
+  if (el.dataset.ms) { S.open = S.open === el.dataset.ms ? null : el.dataset.ms; desenharFiltros(); return; }
+  if (el.dataset.all) { const k = el.dataset.all; opcoes()[k].forEach(([v]) => S[k].add(v)); desenhar(); return; }
+  if (el.dataset.none) { S[el.dataset.none].clear(); desenhar(); return; }
+  if (el.id === "clear") { for (const k of ["e", "q", "a", "t"]) S[k].clear(); aplicarPeriodo("tudo"); S.open = null; desenhar(); return; }
+  if (el.dataset.sort) { const [id, k] = el.dataset.sort.split("|"); const s = S.sort[id]; S.sort[id] = s[0] === k ? [k, -s[1]] : [k, k === "nome" ? 1 : -1]; desenhar(); return; }
+  if (el.dataset.csv) csv(el.dataset.csv);
+});
+document.addEventListener("change", (ev) => {
+  const t = ev.target;
+  if (t.dataset.mv) { const k = t.dataset.mv; t.checked ? S[k].add(t.value) : S[k].delete(t.value); const aberto = S.open; desenhar(); S.open = aberto; desenharFiltros(); return; }
+  if (t.id === "per" && t.value) { aplicarPeriodo(t.value); desenhar(); return; }
+  if (t.id === "de" || t.id === "ate") { S[t.id] = t.value; if (S.de && S.ate && S.de > S.ate) [S.de, S.ate] = [S.ate, S.de]; desenhar(); }
+});
+window.addEventListener("hashchange", () => { lerHash(); desenhar(); });
+
+const tip = $("#tip");
+document.addEventListener("pointermove", (ev) => {
+  const c = ev.target.closest("[data-tipd]");
+  if (!c) { tip.style.display = "none"; return; }
+  const [id, i] = c.dataset.tipd.split("|"), [dias, series] = TIPS[id] || [], d = dias && dias[+i];
+  if (!d) return;
+  tip.innerHTML = `<b>${esc(d.d)}</b> · ${N(d.n)} contatos<br>` + series.map(([k, l, cor]) => `<span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${cor};margin-right:5px"></i>${l}: <b>${N(d[k] || 0)}</b></span>`).join("<br>");
+  tip.style.display = "block";
+  const x = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(ev.clientY + 14, innerHeight - tip.offsetHeight - 8);
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+
+lerHash();
+fetch("dados.json", {cache: "no-store"}).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => {
+  DADOS = j.registros || []; GERADO = j.gerado_em || ""; REGRAS = j.regras || "";
+  $("#fresh").innerHTML = `<span class="dot"></span>Atualizado em ${esc(GERADO)} · ${esc(REGRAS)}`;
+  aplicarPeriodo("tudo");
+  desenhar();
+}).catch(() => {
+  $("#fresh").textContent = "Sem dados";
+  $("#main").innerHTML = `<div class="note">Ainda não há dados. Rode a ação "Conversas para a planilha" no GitHub para gerar o arquivo dados.json.</div>`;
+});
+}
+</script>
+</body>
+</html>
