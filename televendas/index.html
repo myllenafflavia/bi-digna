@@ -121,7 +121,7 @@ details.def dd{margin:0;color:var(--mut)}
     <a href="#geral" data-tab="geral">Visão geral</a>
     <a href="#atendentes" data-tab="atendentes">Atendentes</a>
     <a href="#motivos" data-tab="motivos">Motivos</a>
-    <a href="#campanhas" data-tab="campanhas">Tags e campanhas</a>
+    <a href="#campanhas" data-tab="campanhas">Origem e campanhas</a>
   </nav>
 </header>
 <main id="main"><div class="empty">Carregando dados…</div></main>
@@ -152,7 +152,7 @@ const dk = (d) => +iso(d).replace(/-/g, "");
 const curto = (d) => d.slice(0, 5);
 
 let DADOS = [], GERADO = "", REGRAS = "";
-const S = {tab: "geral", de: "", ate: "", e: new Set(), a: new Set(), q: new Set(), t: new Set(), open: null, sort: {atendentes: ["qualificados", -1], campanhas: ["contatos", -1]}};
+const S = {tab: "geral", de: "", ate: "", e: new Set(), a: new Set(), q: new Set(), t: new Set(), open: null, sort: {atendentes: ["qualificados", -1], campanhas: ["contatos", -1], origens: ["contatos", -1]}};
 
 function lerHash() {
   const t = (location.hash || "#geral").slice(1);
@@ -334,7 +334,11 @@ function motivos(rs) {
 
 function campanhas(rs) {
   const g = agrupar(rs, (r) => r.t.length ? r.t : [SEM_TAG]);
-  return `<div class="head"><h1>Tags e campanhas</h1><p class="mut">Tags do contato no RD Conversas no dia da coleta. Um contato com várias tags aparece em cada uma, então a soma passa do total.</p></div>` +
+  const o = agrupar(rs, (r) => r.o || "Sem origem identificada");
+  return `<div class="head"><h1>Origem e campanhas</h1><p class="mut">Origem provável de cada contato, pelos sinais da conversa (mensagem pronta de anúncio, resposta a disparo, contato ativo do time) e pelas tags do RD Conversas. Cada contato tem uma origem só.</p></div>` +
+    `<section class="box"><div class="bh"><h2>Resultado por origem</h2><button class="btn pr" data-csv="origens">Baixar CSV</button></div>` +
+    tabela("origens", o, [["nome", "Origem"], ...COLS]) + `</section>` +
+    `<p class="mut">Abaixo, as tags do contato no RD Conversas no dia da coleta. Um contato com várias tags aparece em cada uma, então a soma passa do total.</p>` +
     `<section class="box"><div class="bh"><h2>Resultado por tag</h2><button class="btn pr" data-csv="campanhas">Baixar CSV</button></div>` +
     tabela("campanhas", g, [["nome", "Tag"], ...COLS]) + `</section>`;
 }
@@ -370,8 +374,8 @@ const curtoIso = (s) => s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 
 
 function csv(id) {
   const rs = filtrar();
-  const g = id === "atendentes" ? agrupar(rs, (r) => r.a || "(só bot / sem atendente)") : agrupar(rs, (r) => r.t.length ? r.t : [SEM_TAG]);
-  const cols = [["nome", id === "atendentes" ? "atendente" : "tag"], ...COLS];
+  const g = id === "atendentes" ? agrupar(rs, (r) => r.a || "(só bot / sem atendente)") : id === "origens" ? agrupar(rs, (r) => r.o || "Sem origem identificada") : agrupar(rs, (r) => r.t.length ? r.t : [SEM_TAG]);
+  const cols = [["nome", {atendentes: "atendente", origens: "origem"}[id] || "tag"], ...COLS];
   const lin = [cols.map((c) => c[1]).join(";")].concat(g.map((r) => cols.map(([k]) => { const v = r[k]; return typeof v === "number" && !Number.isInteger(v) ? nf1.format(v * 100) + "%" : `"${String(v ?? "").replace(/"/g, '""')}"`; }).join(";")));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["﻿" + lin.join("\n")], {type: "text/csv"}));
